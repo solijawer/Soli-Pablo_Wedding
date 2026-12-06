@@ -108,13 +108,18 @@ textarea{padding:12px 14px;line-height:22px;resize:vertical}
 
 <section id="confirmar" style="display:flex;flex-direction:column;align-items:center;gap:20px;padding:64px 28px;background:#3a2b23;color:#f8f2ea;text-align:center">
 <h2 class="serif" style="margin:0;font-size:42px;line-height:46px;letter-spacing:.06em">RSVP</h2>
-<p style="margin:0;max-width:320px;font-size:13px;line-height:20px;color:#efe5d9">Queremos que sea una noche cómoda y feliz para todos. Confirmanos tu asistencia lo antes posible.</p>
+<p id="intro-rsvp" style="margin:0;max-width:320px;font-size:13px;line-height:20px;color:#efe5d9">Queremos que sea una noche cómoda y feliz para todos. Confirmanos tu asistencia lo antes posible.</p>
 
 <form id="rsvp" novalidate style="width:100%;display:flex;flex-direction:column;gap:22px;margin-top:12px;text-align:left">
 <div class="field">
 <label for="rsvp-nombre" class="lbl">NOMBRE Y APELLIDO</label>
 <input id="rsvp-nombre" type="text" autocomplete="name">
 <p id="err-nombre" role="alert" hidden style="margin:0;color:#f0c9b8;font-size:13px">Escribí tu nombre así sabemos quién viene.</p>
+</div>
+<div class="field" id="bloque-notas">
+<label for="rsvp-notas" class="lbl">RESTRICCIONES ALIMENTARIAS <span>(opcional)</span></label>
+<p style="margin:0;font-size:13px;line-height:20px;color:#efe5d9">El primer plato es salmón. Si no comés pescado, avisanos acá.</p>
+<textarea id="rsvp-notas" rows="2" placeholder="Alergias, intolerancias, etc."></textarea>
 </div>
 <fieldset>
 <legend class="lbl">¿VENÍS?</legend>
@@ -135,10 +140,9 @@ textarea{padding:12px 14px;line-height:22px;resize:vertical}
 <label for="rsvp-acomp" class="lbl">NOMBRE DE TU ACOMPAÑANTE</label>
 <input id="rsvp-acomp" type="text">
 </div>
-<div class="field">
-<label for="rsvp-notas" class="lbl">RESTRICCIONES ALIMENTARIAS <span>(opcional)</span></label>
-<p style="margin:0;font-size:13px;line-height:20px;color:#efe5d9">El primer plato es salmón. Si no comés pescado, avisanos acá.</p>
-<textarea id="rsvp-notas" rows="2" placeholder="Alergias, intolerancias, etc."></textarea>
+<div class="field" id="bloque-notas-acomp" hidden>
+<label for="rsvp-notas-acomp" class="lbl">RESTRICCIONES ALIMENTARIAS DE TU ACOMPAÑANTE <span>(opcional)</span></label>
+<textarea id="rsvp-notas-acomp" rows="2" placeholder="Alergias, intolerancias, etc."></textarea>
 </div>
 </div>
 <div class="field">
@@ -149,8 +153,8 @@ textarea{padding:12px 14px;line-height:22px;resize:vertical}
 </form>
 
 <div id="ok-si" class="ok" role="status" hidden>
-<p class="script" style="margin:0;font-size:40px;line-height:50px">¡Te esperamos!</p>
-<p style="margin:0;font-size:14px;line-height:22px;color:#efe5d9">Gracias, <span class="nombre-ok"></span>. Ya estás en la lista.</p>
+<p class="script" style="margin:0;font-size:40px;line-height:50px">¡Gracias por confirmar!</p>
+<p style="margin:0;font-size:14px;line-height:22px;color:#efe5d9">Te esperamos ese día para festejar juntos.</p>
 <button type="button" class="link cambiar">Cambiar mi respuesta</button>
 </div>
 <div id="ok-no" class="ok" role="status" hidden>
@@ -194,7 +198,9 @@ textarea{padding:12px 14px;line-height:22px;resize:vertical}
     document.querySelectorAll('[data-viene]').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.viene === viene); });
     document.querySelectorAll('[data-personas]').forEach(function (b) { b.setAttribute('aria-pressed', Number(b.dataset.personas) === personas); });
     $('bloque-si').hidden = viene !== 'si';
+    $('bloque-notas').hidden = viene !== 'si';
     $('bloque-acomp').hidden = personas !== 2;
+    $('bloque-notas-acomp').hidden = personas !== 2;
   }
   document.querySelectorAll('[data-viene]').forEach(function (b) { b.addEventListener('click', function () { viene = b.dataset.viene; pintar(); }); });
   document.querySelectorAll('[data-personas]').forEach(function (b) { b.addEventListener('click', function () { personas = Number(b.dataset.personas); pintar(); }); });
@@ -211,6 +217,7 @@ textarea{padding:12px 14px;line-height:22px;resize:vertical}
       personas: si ? personas : 0,
       acompanante: si && personas === 2 ? $('rsvp-acomp').value.trim() : '',
       restricciones: si ? $('rsvp-notas').value.trim() : '',
+      restriccionesAcomp: si && personas === 2 ? $('rsvp-notas-acomp').value.trim() : '',
       mensaje: $('rsvp-mensaje').value.trim()
     };
     var btn = $('btn-enviar');
@@ -226,6 +233,7 @@ textarea{padding:12px 14px;line-height:22px;resize:vertical}
       btn.textContent = 'CONFIRMAR ASISTENCIA';
       document.querySelectorAll('.nombre-ok').forEach(function (el) { el.textContent = nombre; });
       $('rsvp').hidden = true;
+      $('intro-rsvp').hidden = true;
       $(si ? 'ok-si' : 'ok-no').hidden = false;
     });
   });
@@ -235,6 +243,7 @@ textarea{padding:12px 14px;line-height:22px;resize:vertical}
       $('ok-si').hidden = true;
       $('ok-no').hidden = true;
       $('rsvp').hidden = false;
+      $('intro-rsvp').hidden = false;
     });
   });
 
