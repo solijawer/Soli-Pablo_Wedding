@@ -128,11 +128,16 @@ textarea{padding:12px 14px;line-height:22px;resize:vertical}
 <input id="rsvp-nombre" type="text" autocomplete="name">
 <p id="err-nombre" role="alert" hidden style="margin:0;color:#f0c9b8;font-size:13px">Escribí tu nombre así sabemos quién viene.</p>
 </div>
-<div class="field" id="bloque-notas">
-<label for="rsvp-notas" class="lbl">RESTRICCIONES ALIMENTARIAS <span>(opcional)</span></label>
-<p style="margin:0;font-size:13px;line-height:20px;color:#efe5d9">El primer plato es salmón. Si no comés pescado, avisanos acá.</p>
-<textarea id="rsvp-notas" rows="2" placeholder="Alergias, intolerancias, etc."></textarea>
+<fieldset id="bloque-notas" style="gap:12px">
+<legend class="lbl">RESTRICCIONES ALIMENTARIAS</legend>
+<p style="margin:0;font-size:14px;line-height:22px;color:#efe5d9">El primer plato es salmón. ¿Comés pescado?</p>
+<div class="opts">
+<button type="button" class="opt" data-pescado="si" aria-pressed="false">SÍ</button>
+<button type="button" class="opt" data-pescado="no" aria-pressed="false">NO</button>
 </div>
+<label for="rsvp-notas" style="margin-top:6px;font-size:14px;line-height:22px;color:#efe5d9">¿Alguna otra restricción? (opcional)</label>
+<textarea id="rsvp-notas" rows="2" placeholder="Alergias, intolerancias, etc."></textarea>
+</fieldset>
 <fieldset>
 <legend class="lbl">¿VENÍS?</legend>
 <div class="opts">
@@ -152,10 +157,16 @@ textarea{padding:12px 14px;line-height:22px;resize:vertical}
 <label for="rsvp-acomp" class="lbl">NOMBRE DE TU ACOMPAÑANTE</label>
 <input id="rsvp-acomp" type="text">
 </div>
-<div class="field" id="bloque-notas-acomp" hidden>
-<label for="rsvp-notas-acomp" class="lbl">RESTRICCIONES ALIMENTARIAS DE TU ACOMPAÑANTE <span>(opcional)</span></label>
-<textarea id="rsvp-notas-acomp" rows="2" placeholder="Alergias, intolerancias, etc."></textarea>
+<fieldset id="bloque-notas-acomp" style="gap:12px" hidden>
+<legend class="lbl">RESTRICCIONES ALIMENTARIAS DE TU ACOMPAÑANTE</legend>
+<p style="margin:0;font-size:14px;line-height:22px;color:#efe5d9">¿Tu acompañante come pescado?</p>
+<div class="opts">
+<button type="button" class="opt" data-pescado-acomp="si" aria-pressed="false">SÍ</button>
+<button type="button" class="opt" data-pescado-acomp="no" aria-pressed="false">NO</button>
 </div>
+<label for="rsvp-notas-acomp" style="margin-top:6px;font-size:14px;line-height:22px;color:#efe5d9">¿Alguna otra restricción? (opcional)</label>
+<textarea id="rsvp-notas-acomp" rows="2" placeholder="Alergias, intolerancias, etc."></textarea>
+</fieldset>
 </div>
 <div class="field">
 <label for="rsvp-mensaje" class="lbl">MENSAJE PARA LOS NOVIOS <span>(opcional)</span></label>
@@ -205,8 +216,16 @@ textarea{padding:12px 14px;line-height:22px;resize:vertical}
   tick();
   setInterval(tick, 1000);
 
-  var viene = 'si', personas = 1;
+  var viene = 'si', personas = 1, pescado = '', pescadoAcomp = '';
+  function armarRestriccion(pez, otra) {
+    var partes = [];
+    if (pez) partes.push(pez === 'si' ? 'Come pescado' : 'No come pescado');
+    if (otra) partes.push(otra);
+    return partes.join(' · ');
+  }
   function pintar() {
+    document.querySelectorAll('[data-pescado]').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.pescado === pescado); });
+    document.querySelectorAll('[data-pescado-acomp]').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.pescadoAcomp === pescadoAcomp); });
     document.querySelectorAll('[data-viene]').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.viene === viene); });
     document.querySelectorAll('[data-personas]').forEach(function (b) { b.setAttribute('aria-pressed', Number(b.dataset.personas) === personas); });
     $('bloque-si').hidden = viene !== 'si';
@@ -216,6 +235,8 @@ textarea{padding:12px 14px;line-height:22px;resize:vertical}
   }
   document.querySelectorAll('[data-viene]').forEach(function (b) { b.addEventListener('click', function () { viene = b.dataset.viene; pintar(); }); });
   document.querySelectorAll('[data-personas]').forEach(function (b) { b.addEventListener('click', function () { personas = Number(b.dataset.personas); pintar(); }); });
+  document.querySelectorAll('[data-pescado]').forEach(function (b) { b.addEventListener('click', function () { pescado = b.dataset.pescado; pintar(); }); });
+  document.querySelectorAll('[data-pescado-acomp]').forEach(function (b) { b.addEventListener('click', function () { pescadoAcomp = b.dataset.pescadoAcomp; pintar(); }); });
   $('rsvp-nombre').addEventListener('input', function () { $('err-nombre').hidden = true; });
 
   $('rsvp').addEventListener('submit', function (e) {
@@ -228,8 +249,8 @@ textarea{padding:12px 14px;line-height:22px;resize:vertical}
       viene: si ? 'Sí' : 'No',
       personas: si ? personas : 0,
       acompanante: si && personas === 2 ? $('rsvp-acomp').value.trim() : '',
-      restricciones: si ? $('rsvp-notas').value.trim() : '',
-      restriccionesAcomp: si && personas === 2 ? $('rsvp-notas-acomp').value.trim() : '',
+      restricciones: si ? armarRestriccion(pescado, $('rsvp-notas').value.trim()) : '',
+      restriccionesAcomp: si && personas === 2 ? armarRestriccion(pescadoAcomp, $('rsvp-notas-acomp').value.trim()) : '',
       mensaje: $('rsvp-mensaje').value.trim()
     };
     var btn = $('btn-enviar');
